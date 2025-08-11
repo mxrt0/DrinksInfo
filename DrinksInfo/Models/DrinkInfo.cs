@@ -16,7 +16,7 @@
         public string? StrIngredient4 { get; set; }
         public string? StrIngredient5 { get; set; }
 
-        public string StrMeasure1 { get; set; }
+        public string? StrMeasure1 { get; set; }
         public string? StrMeasure2 { get; set; }
         public string? StrMeasure3 { get; set; }
         public string? StrMeasure4 { get; set; }

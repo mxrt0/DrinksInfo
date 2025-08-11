@@ -10,6 +10,7 @@ namespace DrinksInfo.Utils
         {
             { "unknown", DrinkCategoryOption.Other },
             { "other/unknown", DrinkCategoryOption.Other },
+            { "ordinarydrink", DrinkCategoryOption.Ordinary },
             { "softdrink", DrinkCategoryOption.Soft },
             { "punch", DrinkCategoryOption.PunchParty },
             { "party", DrinkCategoryOption.PunchParty },
@@ -30,30 +31,29 @@ namespace DrinksInfo.Utils
             return normalizedCategoryMap.TryGetValue(Normalize(userInput), out category);
         }
 
-        public static async Task<(bool IsValid, DrinkCategoryOption? Category)> IsUserInputValid(string userInput)
+        public static bool TryValidateCategory(string? userInput, out DrinkCategoryOption category)
         {
-            if (categories is null)
-            {
-                categories = await APIHelper.FetchDrinkCategories();
-            }
-
             if (string.IsNullOrEmpty(userInput))
-                return (false, null);
-
-            if (string.Equals(userInput, "drink", StringComparison.OrdinalIgnoreCase))
-                return (false, null);
+            {
+                category = default;
+                return false;
+            }
 
             if (TryGetMappedCategoryEnum(userInput, out var mappedCategory))
             {
-                return (true, mappedCategory);
+                category = mappedCategory;
+                return true;
             }
 
-            if (Enum.TryParse<DrinkCategoryOption>(userInput, true, out var category))
+            if (Enum.TryParse<DrinkCategoryOption>(userInput, true, out var parsedCategory))
             {
-                return (true, category);
+                category = parsedCategory;
+                return true;
             }
 
-            return (false, null);
+            category = default;
+            return false;
         }
+
     }
 }

@@ -1,7 +1,7 @@
 ﻿namespace DrinksInfo.Models
 {
-    public class DrinkResponse
+    public class DrinkResponse<T> where T : class
     {
-        public DrinkInfo[] Drinks { get; set; }
+        public T[] Drinks { get; set; }
     }
 }

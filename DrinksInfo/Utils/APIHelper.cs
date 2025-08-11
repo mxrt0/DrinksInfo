@@ -1,53 +1,69 @@
 ﻿using DrinksInfo.Models;
+using DrinksInfo.Utils.Enums;
 using Newtonsoft.Json;
 
 namespace DrinksInfo.Utils;
 public static class APIHelper
 {
-    public static async Task<List<DrinkInfo>> FetchAllDrinks()
+    private static readonly string baseApiFilterUrl = @"https://www.thecocktaildb.com/api/json/v1/1/filter.php?c={0}";
+    private static readonly string baseApiIdLookupUrl = @"https://www.thecocktaildb.com/api/json/v1/1/lookup.php?i={0}";
+    private static readonly string categoriesUrl = @"https://www.thecocktaildb.com/api/json/v1/1/list.php?c=list";
+    private static readonly HttpClient client = new HttpClient();
+
+    private static readonly Dictionary<DrinkCategoryOption, string> searchTermByCategory = new()
     {
-        string baseApiUrl = @"https://www.thecocktaildb.com/api/json/v1/1/search.php?f={0}";
+        { DrinkCategoryOption.Ordinary, "Ordinary_Drink" },
+        { DrinkCategoryOption.PunchParty, "Punch_Party_Drink" },
+        { DrinkCategoryOption.Soft, "Soft_Drink" },
+        { DrinkCategoryOption.CoffeeTea, "Coffee_Tea" }
+    };
+    public static async Task<DrinkInfo>? FetchDrinkById(int drinkId)
+    {
+        string lookupUrl = string.Format(baseApiIdLookupUrl, drinkId);
 
-        List<DrinkInfo> drinks = new List<DrinkInfo>();
-        using var client = new HttpClient();
+        var response = await client.GetAsync(lookupUrl);
 
-        var alphabet = Enumerable.Range('a', 26).Select(l => (char)l);
-        foreach (var letter in alphabet)
+        response.EnsureSuccessStatusCode();
+
+        var jsonResponse = await response.Content.ReadAsStringAsync();
+
+        var drinkResponse = JsonConvert.DeserializeObject<DrinkResponse<DrinkInfo>>(jsonResponse);
+
+        return drinkResponse.Drinks.FirstOrDefault();
+    }
+    public static async Task<List<DrinkInfo>> FetchDrinksByCategory(DrinkCategoryOption category)
+    {
+        List<DrinkInfo> drinks = new();
+
+        string searchTerm = searchTermByCategory.TryGetValue(category, out var term) ? term : category.ToString();
+
+        string apiUrl = string.Format(baseApiFilterUrl, searchTerm);
+
+        var response = await client.GetAsync(apiUrl);
+
+        response.EnsureSuccessStatusCode();
+
+        var jsonResponse = await response.Content.ReadAsStringAsync();
+
+        var drinksResponse = JsonConvert.DeserializeObject<DrinkResponse<DrinkInfo>>(jsonResponse);
+        if (drinksResponse?.Drinks is not null)
         {
-            string apiUrl = string.Format(baseApiUrl, letter);
-
-            var response = await client.GetAsync(apiUrl);
-
-            if (!response.IsSuccessStatusCode)
-            {
-                continue;
-            }
-
-            var jsonResponse = await response.Content.ReadAsStringAsync();
-
-            var drinkResponse = JsonConvert.DeserializeObject<DrinkResponse>(jsonResponse);
-            if (drinkResponse?.Drinks is not null)
-            {
-                drinks.AddRange(drinkResponse.Drinks);
-            }
+            drinks.AddRange(drinksResponse.Drinks);
         }
-
         return drinks;
     }
 
     public static async Task<List<DrinkCategory>> FetchDrinkCategories()
     {
-        string categoriesUrl = @"https://www.thecocktaildb.com/api/json/v1/1/list.php?c=list";
-
         List<DrinkCategory> drinkCategories = new List<DrinkCategory>();
-
-        using var client = new HttpClient();
 
         var response = await client.GetAsync(categoriesUrl);
 
+        response.EnsureSuccessStatusCode();
+
         var jsonResponse = await response.Content.ReadAsStringAsync();
 
-        var drinkResponse = JsonConvert.DeserializeObject<DrinkCategoryResponse>(jsonResponse);
+        var drinkResponse = JsonConvert.DeserializeObject<DrinkResponse<DrinkCategory>>(jsonResponse);
 
         if (drinkResponse?.Drinks is not null)
         {

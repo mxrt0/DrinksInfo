@@ -4,6 +4,7 @@
     {
         Beer,
         Cocktail,
+        Cocoa,
         CoffeeTea,
         HomemadeLiqueur,
         Ordinary,
