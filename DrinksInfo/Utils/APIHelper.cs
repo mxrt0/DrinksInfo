@@ -15,7 +15,9 @@ public static class APIHelper
         { DrinkCategoryOption.Ordinary, "Ordinary_Drink" },
         { DrinkCategoryOption.PunchParty, "Punch_Party_Drink" },
         { DrinkCategoryOption.Soft, "Soft_Drink" },
-        { DrinkCategoryOption.CoffeeTea, "Coffee_Tea" }
+        { DrinkCategoryOption.CoffeeTea, "Coffee_/_Tea" },
+        { DrinkCategoryOption.Other, "Other_/_Unknown" },
+        { DrinkCategoryOption.HomemadeLiqueur, "Homemade_Liqueur" }
     };
     public static async Task<DrinkInfo>? FetchDrinkById(int drinkId)
     {

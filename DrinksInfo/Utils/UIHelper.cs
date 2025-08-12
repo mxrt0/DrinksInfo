@@ -7,6 +7,8 @@ namespace DrinksInfo.Utils
         private static List<DrinkCategory> drinkCategories;
         public static async Task DisplayCategories()
         {
+            Console.Clear();
+
             Console.WriteLine(Messages.MainMenuMessage);
             if (drinkCategories is null)
             {
